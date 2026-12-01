@@ -1,5 +1,51 @@
 # AI Customer Support Agent
 
+**Local-first agentic AI | Retrieval-augmented generation | FastAPI | LangGraph | Ollama**
+
+An end-to-end customer support application combining conversational AI, grounded policy retrieval, database-backed order tools and human-in-the-loop workflows for sensitive operations.
+
+## Project highlights
+
+- **Agent orchestration:** LangGraph routing, bounded tool execution and local Qwen inference.
+- **Grounded answers:** Markdown policy retrieval with source citations and optional Chroma vector search.
+- **Customer workflows:** Order history, conversation history, preferences, return drafts and explicit confirmation.
+- **Staff workflows:** Support escalation, return inspections, refund review, role-based access and audit history.
+- **Reliability:** Tool argument validation, scoped database access, sensitive-data masking and heuristic prompt-injection protection.
+- **Engineering:** FastAPI, SQLite, Docker Compose, automated tests, GitHub Actions and optional OpenTelemetry tracing.
+
+## Evaluation highlights
+
+| Evaluation | Reported result |
+| --- | --- |
+| Intent classification accuracy | 98.85% |
+| Intent classification macro F1 | 98.74% |
+| Held-out intent examples | 3,642 |
+| Policy benchmark | 6 evidence/citation cases and 1 abstention case passed |
+
+These are repository-reported local benchmark results, not production performance guarantees.
+
+## Architecture
+
+```mermaid
+flowchart TD
+    A[Browser dashboard / API client] --> B[FastAPI]
+    B --> C[LangGraph orchestration]
+    C --> D[Local Ollama model]
+    C --> E[Policy retrieval]
+    C --> F[Scoped order and return tools]
+    E --> G[Markdown policies / optional Chroma]
+    F --> H[SQLite databases]
+    C --> I[Staff review and escalation]
+```
+
+## Quick navigation
+
+- [Windows setup](#start-on-windows)
+- [Demo returns workflow](#try-returns-with-recent-sample-orders)
+- [Testing and vector retrieval](#tests-and-optional-vector-search)
+- [Agent controls and evaluation](#agent-controls-and-evaluation)
+- [Container and deployment](#container-and-deployment)
+
 FastAPI backend and browser dashboard for customer chat, order history, returns, refund review, and audit history. LangGraph routes chat through account preferences, policy retrieval, order support, and return confirmation. Ollama serves `qwen3:1.7b` locally. The default policy search uses the bundled Markdown files and needs only that one Ollama model.
 
 ## Start on Windows
