@@ -1,28 +1,23 @@
 # AI Customer Support Agent
 
-**Local-first agentic AI | Retrieval-augmented generation | FastAPI | LangGraph | Ollama**
+A FastAPI service that answers policy questions, looks up orders and routes sensitive requests to staff. LangGraph separates text generation from actions that require validation or confirmation.
 
-An end-to-end customer support application combining conversational AI, grounded policy retrieval, database-backed order tools and human-in-the-loop workflows for sensitive operations.
+[Architecture and request trace](docs/architecture.md) · [Windows setup](#start-on-windows) · [Testing](#tests-and-optional-vector-search)
 
-## Project highlights
+## What happens in a conversation
 
-- **Agent orchestration:** LangGraph routing, bounded tool execution and local Qwen inference.
-- **Grounded answers:** Markdown policy retrieval with source citations and optional Chroma vector search.
-- **Customer workflows:** Order history, conversation history, preferences, return drafts and explicit confirmation.
-- **Staff workflows:** Support escalation, return inspections, refund review, role-based access and audit history.
-- **Reliability:** Tool argument validation, scoped database access, sensitive-data masking and heuristic prompt-injection protection.
-- **Engineering:** FastAPI, SQLite, Docker Compose, automated tests, GitHub Actions and optional OpenTelemetry tracing.
+- **Policy questions** use bundled Markdown policies by default. Chroma is optional. Missing evidence can trigger abstention or escalation.
+- **Order questions** use tools scoped to the authenticated customer. The graph allows at most three execution rounds and six calls per turn.
+- **Returns** start as drafts. Explicit confirmation and staff review keep a generated answer separate from a refund decision.
 
-## Evaluation highlights
+## Evaluation scope
 
-| Evaluation | Reported result |
-| --- | --- |
-| Intent classification accuracy | 98.85% |
-| Intent classification macro F1 | 98.74% |
-| Held-out intent examples | 3,642 |
-| Policy benchmark | 6 evidence/citation cases and 1 abstention case passed |
+| Component | Reported local result | How to check |
+| --- | --- | --- |
+| Intent classifier | 98.85% accuracy and 98.74% macro F1 on 3,642 held-out examples | [Evaluator](nlp/evaluate_intents.py) excludes normalized training overlaps and scores the installed classifier |
+| Policy checks | Six evidence and citation cases plus one abstention case reported passing | [Case definitions](evaluation/policy_cases.json) and [runner](evaluation/evaluate_policy.py) |
 
-These are repository-reported local benchmark results, not production performance guarantees.
+The [training script](nlp/train_intent_classifier.py) fits logistic regression on TF-IDF features. Macro F1 gives each intent equal weight. Reproducing the classifier figures requires the original local splits. Neither check measures end-to-end resolution quality.
 
 ## Architecture
 
@@ -38,15 +33,11 @@ flowchart TD
     C --> I[Staff review and escalation]
 ```
 
-## Quick navigation
+## Demo
 
-- [Windows setup](#start-on-windows)
-- [Demo returns workflow](#try-returns-with-recent-sample-orders)
-- [Testing and vector retrieval](#tests-and-optional-vector-search)
-- [Agent controls and evaluation](#agent-controls-and-evaluation)
-- [Container and deployment](#container-and-deployment)
+**Live demo: Coming soon**
 
-FastAPI backend and browser dashboard for customer chat, order history, returns, refund review, and audit history. LangGraph routes chat through account preferences, policy retrieval, order support, and return confirmation. Ollama serves `qwen3:1.7b` locally. The default policy search uses the bundled Markdown files and needs only that one Ollama model.
+[Capture guide](docs/assets/README.md) · [Sample order walkthrough](#try-returns-with-recent-sample-orders)
 
 ## Start on Windows
 
@@ -157,3 +148,5 @@ Admins can see assistant metrics at `/admin/metrics`. Counters include tool atte
 - GitHub Actions is configured for a clean Python installation, API tests, JavaScript syntax validation, and a container build. Run it by pushing to your chosen GitHub repository.
 - Live refunds require payment-provider credentials and a verified mapping from orders to original payments.
 - The [AWS deployment checklist](docs/aws-deployment.md) covers provisioning and verification once an AWS account, region, and hosting budget are selected.
+
+[Sahil Sharan](https://github.com/sahilsharan12) · [LinkedIn](https://linkedin.com/in/sahil-sharan7101) · [Email](mailto:sahilsharan7101@gmail.com)
